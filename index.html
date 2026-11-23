@@ -6985,7 +6985,7 @@ const RULE_TIPS = {
   'Fast': 'Add +2" to movement.',
   'Flamethrower': 'Max range 4". RoF 3, FP 3. Ignore Concealment. No Team (including Vehicles) may take more than 1 hit; each hit applies 3 RFPs, regardless of armor. One-shot weapon: after firing, Infantry Flamethrower Teams become standard Teams. Vehicles are unaffected.',
   'Flame-Thrower': 'Max range 4". RoF 3, FP 3. Ignore Concealment. No Team (including Vehicles) may take more than 1 hit; each hit applies 3 RFPs, regardless of armor. One-shot weapon: after firing, Infantry Flamethrower Teams become standard Teams. Vehicles are unaffected.', // legacy spelling (older custom units)
-  'Light Mortar': 'When activated by a Leader, may fire at targets within that Leader\'s LoS with a +1 modifier to hit.',
+  'Light Mortar': 'When activated by a Leader, may fire at targets within that Leader\'s LoS with a +1 penalty to hit.',
   'Limited HE': 'Does not ignore the Concealment modifier when firing at non-Vehicle Teams.',
   'Man-Portable': 'Moves 2d6". May move through Very Difficult Terrain. Weapon rides in Transports rather than being towed.',
   'Overloaded': 'Must re-roll successful Terrain Checks when crossing terrain, and re-roll successful Training Checks when attempting to free a Bogged status.',
@@ -9169,10 +9169,10 @@ const RULES_DATA = [
     body: `
       <div class="rules-body-text">
         <p>Your force consists of several Units (platoons), each made up of Teams (a base of troops or single vehicle). Infantry and Gun Units have a Platoon Leader Team.</p>
-        <p>Each Turn begins with the Active Player rolling <strong>Order Dice</strong> to generate Order Points. Roll <strong>1d6 for each friendly deployed Platoon Leader and Vehicle Unit</strong>. Vehicle Units with more than half their Teams destroyed, suppressed, or with unresolved Received Fire Points contribute no die. Platoon Leader Teams with unresolved Received Fire Points also contribute no die.</p>
+        <p>Each Turn begins with the Active Player rolling <strong>Order Dice</strong> to generate Order Points. Roll <strong>1d6 for each friendly deployed Platoon Leader and Vehicle Unit</strong>. Platoon Leader Teams with unresolved Received Fire Points contribute no die. Vehicle Units with at least half of their current number of Teams carrying unresolved Received Fire Points contribute no die.</p>
         <p>Each die showing <strong>4+</strong> generates 1 Order Point. Always <strong>add +1</strong> to the total number of Order Points.</p>
-        <p>The Active Player may spend an Order Point to <strong>activate one of their Teams</strong> and order them to <strong>Move or Fire</strong>. Complete each activation before beginning the next. Teams activated by Order Points may not be activated by Order Point until the Player's next turn.</p>
-        <p>Once all Order Points are spent, or the Player ends their Turn, the Non-Active Player becomes Active and rolls Order Dice.</p>
+        <p>The Active Player may spend an Order Point to <strong>activate one of their Teams</strong> and order them to <strong>Move or Fire</strong>. Complete each activation before beginning the next. Teams activated by Order Points may not be activated by Order Point until the player's next turn.</p>
+        <p>Once all Order Points are spent, or the player ends their turn, the opponent becomes Active and rolls Order Dice.</p>
       </div>`
   },
   {
@@ -9184,11 +9184,11 @@ const RULES_DATA = [
         <p>Before the first turn, both Players <strong>roll 1d6</strong> (a result of 1 or 2 counts as 3) and set it aside, hidden from their opponent. This is the number of <strong>Hero Points</strong> the Player receives. Track spent Hero Points with a separate die, <strong>counting up</strong>.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Spending Hero Points</div>
-          <p>Hero Points may be spent to activate Teams as normal. They may also <strong>activate Teams already activated this turn</strong>, or <strong>activate Teams during the opponent's Turn</strong> (after an enemy activation resolves, before the next begins). Teams activated with Hero Points may not activate again until the current turn ends.</p>
+          <p>Hero Points may be spent to activate Teams as normal. They may also <strong>activate Teams already activated this turn</strong>, or <strong>activate Teams during the opponent's Turn</strong> (after an enemy activation resolves, before the next begins). Teams activated with Hero Points may not activate again until the current turn ends. After you resolve an activation, your opponent gets first chance to spend a Hero Point or, if Active, an Order Point. This applies even after the final activation, before checking objectives.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">The Hero Die</div>
-          <p>When rolling Order Dice, make sure one die is of a <strong>different color</strong> (this is the <strong>Hero Die</strong>). If the Hero Die rolls <strong>6</strong>, reveal and discard any remaining Hero Points. Roll 1d6 (keeping it hidden) and gain a number of Hero Points equal to the new roll. Unlike the opening roll, this roll has no minimum.</p>
+          <p>When rolling Order Dice, roll <strong>one additional die</strong> of a <strong>different color</strong>. This is the <strong>Hero Die</strong>. If the Hero Die rolls <strong>6</strong>, reveal and discard any remaining Hero Points. Roll 1d6 (keeping it hidden) and gain a number of Hero Points equal to the new roll. Unlike the opening roll, this roll has no minimum.</p>
         </div>
       </div>`
   },
@@ -9204,13 +9204,13 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Checks (d6)</div>
-          <p>Rules often reference <strong>Checks</strong> that Teams and Units are required to make (<em>Training Check, Assault Check, Rally Check</em>, etc.). A Check is a d6 roll trying to <strong>equal or beat 4+</strong>.</p>
+          <p>Rules often reference <strong>Checks</strong> that Teams and Units are required to make (<em>Terrain Check, Morale Check, Assault Check</em>, etc.). A Check is a d6 roll needing <strong>4+</strong>.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Troop Quality</div>
           <p>Most forces throughout WWII are assumed to be <strong>average quality</strong>. To represent troops that were notably better or worse, players may assign Units to be <strong>Elite</strong> or <strong>Poor</strong> quality.</p>
           <ul>
-            <li><strong>Elite</strong>: Re-roll 1s on all Checks and when firing at vehicles, taking the second result. Elite quality also affects how troops respond when hit (see Resolving RFPs).</li>
+            <li><strong>Elite</strong>: Re-roll 1s on all Checks and on Fire rolls against vehicles, taking the second result. Elite and Poor quality also affects how troops respond when hit (see Resolving RFPs).</li>
             <li><strong>Poor</strong>: Re-roll 6s in each of these cases.</li>
           </ul>
         </div>
@@ -9222,11 +9222,11 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>An Order Point may be spent to activate a Team. Infantry and Gun Units have a <strong>Platoon Leader (PL)</strong> Team. If the PL is activated, they may also activate any Teams in their Unit to which they have <strong>Line of Sight (LoS)</strong>, and issue <strong>one order to the entire Unit</strong>, or <strong>two orders split between Teams</strong> in the Unit, allowing Teams to split Fire, Move in different directions, or have some Move while others shoot.</p>
-        <p>Teams activate in four steps: <strong>Declare Orders</strong>, <strong>Rally</strong> (if applicable), <strong>Resolve RFPs</strong>, then <strong>Execute Orders</strong>.</p>
+        <p>An Order Point or Hero Point may be spent to activate a Team. Infantry and Gun Units have a <strong>Platoon Leader (PL)</strong> Team. If the PL is activated, it may also activate any Teams in its Unit within its <strong>Line of Sight (LoS)</strong>, then give them <strong>all one Order</strong>, or <strong>split two Orders between them</strong> (for example, some Move while others Fire).</p>
+        <p>Teams activate in four steps: <strong>Declare Orders</strong>, <strong>Rally</strong> (if applicable), <strong>Resolve Received Fire Points</strong>, then <strong>Execute Orders</strong>.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Vehicle Units</div>
-          <p>Vehicle Units do not have designated Leader Teams. Each time a Vehicle in a Unit is activated, the player may <strong>nominate it as the leader</strong>, provided no more than half the Unit's starting Teams are suppressed or destroyed. The leader may activate any Vehicles in its Unit within LoS and issue one order to all, or two orders split between them.</p>
+          <p>Vehicle Units do not have designated Leader Teams. Each time a Vehicle in a Unit is activated, the player may <strong>nominate it as the leader</strong>. The leader may activate any Vehicles in its Unit within LoS and issue one Order to all, or two Orders split between them.</p>
         </div>
       </div>`
   },
@@ -9245,7 +9245,7 @@ const RULES_DATA = [
             <tr><td>Vehicle Teams</td><td>3d6"</td></tr>
           </table>
           <p>Dice are rolled <em>once per type of Team</em> in the Unit (all Infantry in the Unit share the same roll). A <strong>destination must be declared</strong> before dice are rolled. If the roll is insufficient to reach the declared destination, the Team moves as far as the rolled distance allows toward the destination.</p>
-          <p>If the entire move can be completed <strong>outside LoS of unsuppressed enemy</strong> (or within LoS of only enemy Small Teams), Teams may instead move up to their <strong>maximum possible movement</strong>.</p>
+          <p>If the entire move can be completed <strong>outside LoS of enemy</strong> (or within LoS of only enemy Small Teams), Teams may instead move up to their <strong>maximum possible movement</strong>.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Terrain Effects</div>
@@ -9253,8 +9253,8 @@ const RULES_DATA = [
             <tr><th>Team</th><th>Difficult Terrain</th><th>Very Difficult Terrain</th></tr>
             <tr><td>Infantry</td><td>No Restriction</td><td>No Restriction</td></tr>
             <tr><td>Gun</td><td>No Restriction</td><td>May Not Move</td></tr>
-            <tr><td>Tracked</td><td>Drop the highest movement die</td><td>Pass Terrain Check or Stop</td></tr>
-            <tr><td>Half-Tracked</td><td>Drop the highest movement die</td><td>May Not Move</td></tr>
+            <tr><td>Tracked</td><td>Pass Terrain Check or Drop Highest Movement Die</td><td>Pass Terrain Check or Stop</td></tr>
+            <tr><td>Half-Tracked</td><td>Pass Terrain Check or Drop Highest Movement Die</td><td>May Not Move</td></tr>
             <tr><td>Wheeled</td><td>Pass Terrain Check or Stop</td><td>May Not Move</td></tr>
           </table>
           <p>Failure on a Terrain Check causes the Team to stop in contact with the terrain.</p>
@@ -9277,10 +9277,11 @@ const RULES_DATA = [
     body: `
       <div class="rules-body-text">
         <div class="rules-subsection">
-          <div class="rules-subsection-title">Fire Arcs</div>
+          <div class="rules-subsection-title">Line of Sight & Arcs</div>
+          <p>A Team has <strong>LoS</strong> to another if any part of it can see any part of the other. Vehicles fire from their gun mantlet.</p>
           <ul>
             <li><strong>Infantry &amp; rotating turrets:</strong> 360°</li>
-            <li><strong>All others (hull-mounted, fixed guns):</strong> 90° (±45° from forward); firing outside this arc requires a Move action to rotate.</li>
+            <li><strong>All others (hull-mounted, fixed guns):</strong> 90° (±45° from forward); firing outside this arc first requires a Move Order to rotate.</li>
           </ul>
         </div>
         <div class="rules-subsection">
@@ -9298,7 +9299,7 @@ const RULES_DATA = [
             <tr><td>Target Concealed from all firing Teams</td><td>+1 (5+ needed)</td></tr>
             <tr><td>Target at Long Range (up to 2× listed range)</td><td>+1 (5+ needed)</td></tr>
           </table>
-          <p>For each success, allocate one hit to the target Team, then to any other Team within <strong>4"</strong> of the target (even from another Unit) within LoS and range of at least one firing Team. Small arms hits must be allocated to unarmored Teams (infantry, guns, trucks); the Firing Player chooses how AT hits split between armored and unarmored Teams, and may require that more vulnerable Teams (lesser cover or armor) be hit first.</p>
+          <p>For each success, the targeted player allocates one hit to the target Team, then to any other Team within <strong>4"</strong> of the target (even from another Unit) within LoS and range of at least one firing Team. Small arms hits must be allocated to unarmored Teams (infantry, guns, trucks); the firing player chooses how AT hits split between armored and unarmored Teams, and may require that more vulnerable Teams (lesser cover or armor) be hit first.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Multi-Weapon Teams</div>
@@ -9306,15 +9307,15 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Hits on Non-Vehicle Teams</div>
-          <p>Each hit allocated to a non-Vehicle Team generates <strong>RFPs</strong> equal to the weapon's <strong>Firepower Rating (FP)</strong>; place a marker. Non-Vehicle Teams may not receive more than <strong>1 hit per Fire Order</strong>. A given Team may not receive additional hits from further activations of the <em>same enemy Unit</em> later in the turn, unless those activations are made using Hero Points.</p>
+          <p>Each hit allocated to a non-Vehicle Team generates <strong>RFPs</strong> equal to the weapon's <strong>Firepower Rating (FP)</strong>; place a marker. Non-Vehicle Teams may not receive more than <strong>1 hit per Fire Order</strong>. Hits that can't be allocated are lost. A given Team may not receive additional hits from further activations of the <em>same enemy Unit</em> later in the turn, unless those activations are made using Hero Points.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Shooting at Small Teams</div>
-          <p>Small Teams (including Leaders) are allocated hits <strong>only after all other valid Teams</strong> have received hits.</p>
+          <p>Small Teams (including Leaders) are allocated hits <strong>only after all other valid Teams</strong>, even if targeted.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">High Explosive Rounds</div>
-          <p>Weapons with an AT value (including <strong>AT "0"</strong>) firing at non-Vehicle Teams are assumed to fire <strong>High Explosive (HE)</strong> rounds and <strong>ignore the concealment modifier</strong> from any terrain the target Team occupies.</p>
+          <p>Weapons with an AT value (including <strong>AT "0"</strong>) firing at non-Vehicle Teams are assumed to fire <strong>High Explosive (HE)</strong> rounds and <strong>ignore the concealment modifier</strong> from any terrain the target Team is touching.</p>
         </div>
       </div>`
   },
@@ -9325,7 +9326,7 @@ const RULES_DATA = [
     body: `
       <div class="rules-body-text">
         <p>Vehicle Teams are either <strong>Armored</strong> (Tanks, Half-Tracks, Self-Propelled Artillery) or <strong>Unarmored</strong> (Trucks, Jeeps). Armored Teams may only be affected by AT weapons. When hits are allocated to Armored Teams, compare the weapon's <strong>Anti-Tank (AT)</strong> rating to the vehicle's <strong>Armor Rating (AR)</strong> and make a <strong>Penetration Roll</strong>.</p>
-        <p><em>Unarmored Vehicles count as AR 0 when hit by AT.</em></p>
+        <p><em>Use AR 0 for AT hits on Unarmored Vehicles.</em></p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Penetration Roll</div>
           <table class="rules-table">
@@ -9334,7 +9335,7 @@ const RULES_DATA = [
             <tr><td><strong>AT &gt; AR</strong></td><td>Dice equal to the difference</td><td>Vehicle <strong>Destroyed</strong></td><td>RFPs equal to FP</td></tr>
             <tr><td><strong>AR ≥ 2× AT</strong></td><td>-</td><td colspan="2">Weapon is ineffective</td></tr>
           </table>
-          <p>Destroyed results are resolved immediately. RFPs are assigned to the vehicle and resolved when it next activates.</p>
+          <p>Destroyed results are resolved immediately. RFPs are assigned to the vehicle and resolved when it next activates as normal. Multiple 6s count only once.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Flank Shots</div>
@@ -9352,7 +9353,7 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>During the activation sequence, a Team's RFPs are resolved and removed by rolling a die for each point assigned to that Team. Take the <strong>worst result</strong>:</p>
+        <p>During the Resolve RFPs step, a Team's RFPs are resolved and removed by rolling a die for each point assigned to that Team. If the PL is carrying RFPs, resolve their RFPs first. Take the <strong>worst result</strong>:</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">RFP Resolution Table</div>
           <table class="rules-table">
@@ -9377,7 +9378,7 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Keep Your Head Down</div>
-          <p><strong>Suppressed Infantry and Gun Teams</strong> always resolve RFPs as though in Hard Cover, even when they are not. Teams that are <em>already</em> in Hard Cover <strong>re-roll their first Killed result</strong> each time they resolve RFPs.</p>
+          <p><strong>Suppressed Infantry and Gun Teams</strong> always resolve RFPs as though in Hard Cover, even when they are not. Those <em>actually</em> in Hard Cover also <strong>re-roll their first Killed result</strong> each time they resolve RFPs.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Elite and Poor Troops</div>
@@ -9396,11 +9397,11 @@ const RULES_DATA = [
         <p><strong>Suppressed Teams with RFPs may not Rally themselves.</strong></p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Fall Back</div>
-          <p>Suppressed Teams that <strong>start or end their activation</strong> outside LoS of any enemy automatically remove their suppression. Enemy Small Teams do not prevent this.</p>
+          <p>Remove suppression if a Team <strong>starts or ends its activation</strong> outside enemy LoS. Ignore enemy Small Teams.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Leader Rally</div>
-          <p>A Leader in base contact with a suppressed Team may <strong>attempt a Rally</strong> on that Team as one of their Leader Abilities during the activation.</p>
+          <p>A Leader in base contact with a suppressed Team may <strong>attempt a Rally</strong> on that Team, after RFPs are resolved, as one of their Leader Abilities during the activation.</p>
         </div>
       </div>`
   },
@@ -9422,15 +9423,17 @@ const RULES_DATA = [
         <div class="rules-subsection">
           <div class="rules-subsection-title">Area Terrain Rules</div>
           <ul>
-            <li>Grants <strong>Concealment</strong> to any Team touching it.</li>
-            <li>Teams may <strong>fire into</strong> area terrain but <strong>not through it</strong>.</li>
-            <li>Teams inside buildings must <strong>touch an exterior wall</strong> to fire outside.</li>
+            <li>Area Terrain, such as woods or buildings, <strong>conceals</strong> Teams inside or partly behind it. Teams partly inside count as inside. It does not conceal Teams outside it from Teams inside it.</li>
+            <li>LoS can <strong>enter or leave</strong> Area Terrain but <strong>cannot pass all the way through</strong> it.</li>
+            <li>Teams in buildings may only fire out through an <strong>exterior wall they are touching</strong>. Incoming fire can hit Teams anywhere inside the building.</li>
+            <li><strong>Short Area Terrain</strong>, such as fields or scrub, conceals non-Vehicle Teams in it and allows LoS through.</li>
           </ul>
+          <p>Before play, agree how each terrain piece affects movement, LoS, and cover.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Linear Obstacle Details</div>
-          <p>Walls and bocage offer <strong>Concealment</strong> if fire crosses over them. If the target Team is <strong>touching</strong> the obstacle on the side opposite incoming fire, it counts as <strong>Hard Cover</strong>.</p>
-          <p>A Team against a linear obstacle <strong>receives fire from both sides</strong>, with all RFPs resolved as from the unprotected side. Tall bocage <strong>blocks LoS</strong> unless Teams are touching it; fire through thick bocage only via a forward 90° arc perpendicular to the hedge.</p>
+          <p>Linear Obstacles, such as walls and hedges, <strong>conceal</strong> Teams from fire that crosses them unless the firing Team is touching the obstacle. If a Linear Obstacle provides Hard Cover, a Team gets it only if the Team is <strong>touching</strong> the obstacle and the fire crosses it. A Team fired on from <strong>both sides</strong> of the obstacle, or by indirect fire, resolves all its RFPs without the obstacle's Hard Cover.</p>
+          <p>Walls and bocage taller than Teams <strong>block LoS</strong> except to or from Teams touching them or on higher ground. Teams lining tall bocage see and are seen only within a <strong>90° arc</strong> facing straight out from the hedge.</p>
         </div>
       </div>`
   },
@@ -9440,19 +9443,19 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>Infantry and Gun Units each have a <strong>Platoon Leader (PL)</strong> Team. PLs do <em>not</em> fire, but may always Move up to 12" each time they are activated.</p>
+        <p>Infantry and Gun Units each have a <strong>Platoon Leader (PL)</strong> Team. PLs do <em>not</em> fire, but may always Move up to 12" each time they are activated. A suppressed Platoon Leader may still activate and issue orders to their Unit.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Leader Abilities</div>
-          <p>Once per activation, an unsuppressed Leader may improve one Team under their command:</p>
+          <p>Once during their activation, an unsuppressed Leader may move into position to attempt to improve the performance of a Team under their command:</p>
           <ul>
-            <li><strong>Direct Fire</strong>: Add +1 to the RoF of a Team in base contact.</li>
-            <li><strong>Rally</strong>: Attempt a Rally Check for a Team in base contact. If the PL was ordered to Move, the Leader moves with the rallied Team.</li>
+            <li><strong>Direct a Team's Fire</strong>: +1 to the RoF of a Team in base contact. Declare before rolling that Team's Fire Dice.</li>
+            <li><strong>Rally</strong>: After RFPs are resolved, attempt to Rally a Team in base contact. If the PL was ordered to Move, the Leader moves with the rallied Team.</li>
             <li><strong>Move Up</strong>: Grant a Team +3" of movement, ending in base contact with the Leader.</li>
           </ul>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Leader Casualties</div>
-          <p>If a Leader is killed after giving orders, only <strong>one Team</strong> may act that activation. Afterward, make a <strong>Training Check</strong> each time any of that Unit's Teams are given orders.</p>
+          <p>If a Leader is revealed to be killed after giving orders, only <strong>one of the ordered Teams</strong> may act this activation. Afterward, each time one of the Unit's Teams is activated, make a <strong>Training Check</strong>.</p>
           <p>If the Training Check succeeds, place a new PL in base contact with the active Team. The new PL immediately gives orders to the rest of the Unit.</p>
         </div>
         <div class="rules-subsection">
@@ -9471,32 +9474,33 @@ const RULES_DATA = [
         <ul>
           <li>Assaulting Teams must start within <strong>12"</strong> of their intended targets.</li>
           <li>At least one assaulting Team must be <strong>unsuppressed</strong> and have <strong>LoS to the target before moving</strong>.</li>
-          <li>No more than <strong>2 Teams</strong> may be in base contact with a single enemy Team at once.</li>
+          <li>No more than <strong>3 Teams</strong> may be in base contact with a single enemy Team at once.</li>
         </ul>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Assault Sequence</div>
           <ol>
-            <li><strong>Attackers Move</strong>: Assaulting Teams move into base contact with defending Teams.</li>
-            <li><strong>Defenders Respond</strong>: Defending Teams activate immediately (no OP cost). They perform Rally Checks and resolve RFPs. Any defending Team that is <em>not Ready</em> may either Move away or roll an <strong>Assault Check</strong> to destroy one attacking Team.</li>
-            <li><strong>Attackers Strike</strong>: Each attacking Team in base contact may roll an <strong>Assault Check</strong> to destroy one defending Team they are in contact with.</li>
-            <li><strong>Repeat</strong>: Alternate Steps 2 and 3 until no Teams remain in contact.</li>
+            <li><strong>Attackers Move</strong>: Move attackers into base contact. Each defender immediately activates for free when first contacted. Rally if eligible, then resolve RFPs. Destroy the defender if it isn't Ready. Finish all attacking Moves and resulting consolidations before any defender moves away or makes an <strong>Assault Check</strong>.</li>
+            <li><strong>Defenders Respond</strong>: Each Ready defender in contact may Move away or make an <strong>Assault Check</strong> to destroy one attacker it touches. (See Vehicles in Assaults for exceptions.)</li>
+            <li><strong>Attackers Strike</strong>: Each attacker in contact may Move away or make an <strong>Assault Check</strong> to destroy one defender it touches.</li>
+            <li><strong>Repeat</strong>: Alternate steps 2 and 3 until no enemy Teams are in base contact.</li>
           </ol>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Consolidation</div>
-          <p>When a Team in contact finds itself <em>no longer in contact</em> (enemy destroyed or moved away), it may immediately make a <strong>3" consolidation move</strong>, including into contact with another enemy.</p>
+          <p>When an enemy Team is destroyed or Moves away, any Team that loses its last enemy contact <strong>immediately Moves up to 3"</strong>. Any newly contacted enemy immediately activates as in step 1. If that enemy is destroyed, consolidate again immediately. A newly contacted Ready Team waits until its side's next step to act.</p>
+          <p><em>Example: A defender fails to Ready on contact. Remove it and move the attacker 3". The attacker contacts a second defender, which activates and also fails to Ready. Remove it and move the attacker another 3". If it contacts a Ready third defender, that defender waits for all attacking Moves and consolidations to end.</em></p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Regroup</div>
-          <p>Any Team that made an Assault Check or chose to Move Out of contact is <strong>marked Suppressed</strong> when finishing its activation out of contact with enemy.</p>
+          <p>A Team that made an Assault Check or chose to Move out of contact becomes <strong>Suppressed</strong> if it ends its activation out of enemy contact.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Small Teams in Assault</div>
-          <p>Small Teams do not fight in assaults. If <em>contacted while alone</em>, they are <strong>destroyed</strong>. If a friendly Team they are in contact with is killed in assault, they <strong>must move up to 6"</strong> to contact another Team in their Unit, or become suppressed or destroyed.</p>
+          <p>Small Teams cannot fight and are <strong>destroyed</strong> if <em>contacted while alone</em>. If a friendly Team they touch is killed in an assault, they <strong>must move up to 6"</strong> to contact another Team in their Unit and become Suppressed, or be destroyed.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Leaders in Assault</div>
-          <p>Leaders in contact with a Team from their Unit allow that Team to <strong>re-roll failed Assault Checks</strong>.</p>
+          <p>A Team touching its Unit's Leader <strong>rolls 2d6 for Assault Checks and keeps the higher die</strong>.</p>
         </div>
       </div>`
   },
@@ -9511,7 +9515,7 @@ const RULES_DATA = [
           <div class="rules-subsection-title">Infantry vs Vehicles</div>
           <p>When Infantry or Gun Teams contact an enemy Armored Vehicle, a successful <strong>Assault Check</strong> counts as a hit against the vehicle's <strong>Flank Armor</strong>.</p>
           <ul>
-            <li>Teams with AT weapons: <strong>AT +1</strong></li>
+            <li>Teams with ranged AT weapons: <strong>AT +1</strong></li>
             <li>Teams without AT weapons: count as <strong>AT 2</strong></li>
           </ul>
         </div>
@@ -9535,7 +9539,7 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>Units must test Morale when they have lost <strong>more than half</strong> of their starting Teams. (Small Teams, including Leaders, and Transport Teams do not count toward this total.)</p>
+        <p>Units must test Morale when they have lost <strong>more than half</strong> of their starting Teams. (Small Teams, including Leaders, and Transport Teams are not counted when determining the number of starting Teams or how many Teams have been destroyed.)</p>
         <p>When a Unit falls below half strength, it must immediately make a <strong>Morale Check</strong>. If failed, the Unit is <strong>destroyed</strong> and all remaining Teams are removed. The Unit must repeat this Check each time further casualties are revealed.</p>
         <p><strong>Any Unit reduced to a single Infantry or Man-Portable Gun Team is automatically destroyed</strong> and removed from the table.</p>
       </div>`
@@ -9546,19 +9550,20 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>Artillery Units with at least <strong>2 guns</strong> may fire barrages at targets they cannot see, as long as the target is within the weapon's forward arc and at least one friendly Team in the Unit can observe the target. Artillery has <em>no range restrictions</em> when firing indirectly.</p>
+        <p>An Artillery Unit needs at least <strong>two Ready guns</strong> to fire a barrage. Barrage fire has <em>unlimited range</em>. The target must be in the guns' forward arcs and visible to a Team in their Unit.</p>
+        <p>When resolving artillery, before generating Order Points, resolve RFPs on your participating guns. Only Ready guns contribute. End any barrage with fewer than two Ready guns.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Barrage Sequence</div>
           <ol>
-            <li><strong>Call for Fire</strong>: Spend your first Order Point activating the artillery Unit. Mark the observing Team as "Observing." All participating Teams (including FOs) must not Move or Fire for the rest of the turn or forfeit observing status.</li>
-            <li><strong>Range In</strong>: At the start of your <em>next</em> turn, place a Range In marker within LoS of the observing Team and at least <strong>16"</strong> from any firing Team.</li>
+            <li><strong>Call for Fire</strong>: To call for fire, spend your first Order Point(s) to order the Artillery Unit to Fire. Mark the observer. All participating Teams (including FOs) must not Move or Fire for the rest of the turn or forfeit observing status.</li>
+            <li><strong>Range-In</strong>: At the start of your <em>next</em> turn, all participating Teams activate for free (observing or Firing). Place a Range-In marker within LoS of the observing Team and at least <strong>16"</strong> from any firing Team.</li>
             <li><strong>Roll d10 for Deviation</strong>: The marker deviates d10 inches in a random direction (use the pointed end of the d10 for direction).</li>
-            <li><strong>Fire for Effect (FFE)</strong>: Resolve the barrage at the current marker position, OR return the marker to its original position. If no participating Teams activate this turn, a new deviation roll is made automatically next turn. Repeat until FFE or new orders are given.</li>
+            <li><strong>Fire for Effect (FFE)</strong>: Resolve the barrage at the current marker location, OR return the marker to its Range-In point and roll deviation again at the start of your next turn. Repeat until you FFE or give the participating Teams new orders.</li>
           </ol>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Barrage Effects</div>
-          <p>Each Team within <strong>4"</strong> of the Range In marker receives RFPs based on artillery Fire Power:</p>
+          <p>Each Team within <strong>4"</strong> of the Range-In marker receives RFPs based on artillery Fire Power:</p>
           <table class="rules-table">
             <tr><th>Artillery Type</th><th>RFPs</th></tr>
             <tr><td>Light</td><td>1 RFP</td></tr>
@@ -9570,7 +9575,7 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Sustained Barrage</div>
-          <p>At the start of the barraging player's next turn, roll <strong>4+</strong> to continue the barrage. On a failure, the barrage ends and an Order Point may be spent to activate a Team to observe for a new barrage. Teams already inside the barrage radius do not receive additional RFPs from a sustained barrage.</p>
+          <p>At the start of the barraging player's next turn, roll a d6. On <strong>4+</strong> the barrage continues. Otherwise it ends, and an Order Point may be spent to order a Team to observe for a new barrage. Teams already inside the barrage radius do not immediately receive additional RFPs from a sustained barrage.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Fire Missions</div>
@@ -9578,12 +9583,12 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Smoke</div>
-          <p>Artillery Units may fire smoke instead of high explosive, following the same procedure. At Fire for Effect, place one <strong>Smoke marker</strong> per gun firing (<strong>3" diameter for Light, 4" for Medium, 5" for Heavy</strong>), arranged so each touches another and one touches the Range In point. Teams touching smoke have no LoS to or from Teams outside the smoke. <strong>Smoke is removed when the barrage ends</strong>, so it lasts as long as the barrage is sustained.</p>
+          <p>Artillery Units may fire smoke instead of high explosive, following the same procedure. At Fire for Effect, place one <strong>Smoke marker</strong> per gun firing (<strong>3" diameter for Light, 4" for Medium, 5" for Heavy</strong>), arranged so each touches another and one touches the Range-In point. Smoke <strong>blocks all LoS into, out of, and through it</strong>. <strong>Smoke is removed when the barrage ends</strong>, so it lasts as long as the barrage is sustained.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Forward Observers (FOs)</div>
-          <p>FOs activate with the artillery PL and do <em>not</em> need LoS to their PL to Move or observe. FOs may only be targeted if an enemy Team is within 12" or if the FO is not concealed. Suppressed FOs may not observe.</p>
-          <p>If an Artillery Unit deploys in reserve or off-board, its FO may still deploy at the beginning of the game. An FO for an off-board artillery unit counts as a Platoon Leader for the purpose of rolling Order Dice. A destroyed FO in this case no longer generates an Order Die but does not generate Break Points.</p>
+          <p>FOs do <em>not</em> need LoS to their PL in order to activate with the Unit. FOs may only be targeted if an enemy Team is within 12" or if the FO is not concealed. Suppressed FOs may not observe.</p>
+          <p>If an Artillery Unit deploys in reserve or off-table, its FO may still deploy at the beginning of the game. An FO for an off-table artillery unit counts as a Platoon Leader for the purpose of rolling Order Dice. A destroyed FO in this case no longer generates an Order Die but does not generate Break Points.</p>
           <p>Any PL may act as an FO for an artillery Unit; that PL may not move or give orders until their following turn.</p>
         </div>
         <div class="rules-subsection">
@@ -9598,10 +9603,10 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>Vehicle Teams such as trucks, half-tracks, and troop carriers can provide additional mobility to other Teams. Transports carry between <strong>two and four Infantry Teams</strong> and/or <strong>one Man-Portable Gun Team</strong>. One towed Gun Team per Vehicle. Transports may only carry Teams from the Unit they belong to.</p>
+        <p>Vehicle Teams such as trucks, half-tracks, and troop carriers can provide additional mobility to other Teams. Transports carry the number of Infantry/Man-Portable Gun Teams listed in their profile (along with any number of small Teams) and may also <strong>tow one Gun Team</strong>. Transports may carry only Teams from their own Unit.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Loading & Unloading</div>
-          <p><strong>Loading/unloading</strong> troops and <strong>limbering/unlimbering</strong> guns happen before any participating Teams Move or Fire.</p>
+          <p><strong>Loading/unloading</strong> troops and <strong>limbering/unlimbering</strong> guns happen before any participating Teams Move or Fire. Passengers of moving Transports are also considered as having activated to Move.</p>
           <ul>
             <li>To load, all loading Teams must be within <strong>4" and LoS</strong> of the Transport. Infantry Teams are removed from the table and set aside. Gun Teams may be placed behind the Transport as though being towed.</li>
             <li>To unload, give the Transported Teams a <strong>Move order</strong>, measuring from the Transport.</li>
@@ -9609,11 +9614,11 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Called to the Rear</div>
-          <p>After unloading, Transports are <strong>"Called to the Rear"</strong> and removed from the board. They may return later by placing them within 4" of any Teams from their Unit, as long as no enemy Teams are within 16" and LoS.</p>
+          <p>After unloading, Transports are <strong>"Called to the Rear"</strong> and removed from the table. They may return later by placing them within 4" of any Teams from their Unit, as long as no enemy Teams are within 16" and LoS.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Destroyed Transports</div>
-          <p>If a Transport is destroyed, any Teams it is carrying are placed within 4" and immediately resolve a single RFP:</p>
+          <p>If a Transport is destroyed, place its passengers within 4". They immediately resolve <strong>2 RFPs</strong>:</p>
           <ul>
             <li>Destroyed by <strong>Penetration Roll</strong>: resolve as though <em>not</em> in Hard Cover.</li>
             <li>Destroyed by <strong>RFPs</strong>: resolve as though <em>in</em> Hard Cover.</li>
@@ -9637,7 +9642,7 @@ const RULES_DATA = [
             <li>The Defender then picks a long table edge to deploy from; the Attacker takes the opposite.</li>
             <li>The Defender selects <strong>half their Units (rounded down)</strong> to be held in reserve. Vehicle Units must be selected before Non-Vehicle Units. <em>Units in reserve do not contribute Order Dice until they arrive.</em></li>
             <li>The Defender's remaining Units are considered <strong>"Hidden"</strong> on their half of the table and Dug In (in Hard Cover) until they Move. Dug-In Teams that only Move during an assault may return to their foxholes.</li>
-            <li>The Attacker deploys their Units outside 16" of the center line, either Hidden or revealed. <strong>Attacking Vehicles must be deployed revealed.</strong> Any Units may instead arrive on any turn from the Attacker's table edge (off-table Attacking Units still contribute Order Dice).</li>
+            <li>The Attacker deploys their Units outside 16" of the center line, either Hidden or revealed. <strong>Attacking Vehicles must be deployed revealed.</strong> Any Units may instead arrive on any turn from the Attacker's table edge (off-table Attacking Units still contribute Order Dice). <strong>The Attacker takes the first turn.</strong></li>
           </ul>
         </div>
         <div class="rules-subsection">
@@ -9745,7 +9750,7 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Support Weapons</div>
-          <p>Support Weapons are additional Teams representing assets allocated from company or battalion level. What is available varies by nation and theater. US platoons commonly received Bazookas, British platoons PIATs and 2" Mortars, and German platoons Panzerschrecks and Panzerfausts.</p>
+          <p>Support Weapons are additional Teams representing assets allocated from company or battalion level. What is available varies by nation and theater. US platoons commonly received Bazookas, British platoons PIATs and 2" Mortars, and German platoons Panzerschrecks.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Historical Forces</div>
@@ -9759,14 +9764,14 @@ const RULES_DATA = [
     group: 'Core Rules',
     body: `
       <div class="rules-body-text">
-        <p>The Force Parity Procedure provides a method for balancing forces for "pick up" matches without the use of a points system.</p>
+        <p>The Force Parity Procedure balances forces for pickup matches regardless of what each of you chooses to bring. For a faster option, use Quick Compare in the online Arsenal.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Force Reveal</div>
           <p>Both players reveal their complete forces, which should contain <strong>4-10 units each</strong>.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Unit Rankings</div>
-          <p>Each player examines their opponent's force and ranks all enemy units from strongest (rank 1) to weakest (highest number).</p>
+          <p>Rank your opponent's Units from strongest (1) to weakest (highest).</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Pairings</div>
@@ -9778,7 +9783,7 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Heavy Hitters</div>
-          <p>If the scoring unit has more Teams with <strong>AT 6+</strong> or a front + flank AR sum of <strong>6+</strong> than its paired Unit, or if the scoring Unit has <strong>10+ Infantry/Gun Teams</strong> (including Small Teams), score an additional <strong>+1 point</strong>.</p>
+          <p>Score <strong>+1</strong> if the scoring Unit has more heavy Teams than its paired Unit (Teams with <strong>AT 6+</strong>, a front-and-flank AR sum of <strong>6+</strong>, or <strong>FP 3</strong>), or if it fields <strong>10+ Infantry/Gun Teams</strong> (small Teams included).</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Size Advantage Bonus</div>
@@ -9786,11 +9791,11 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Extra Units</div>
-          <p>If one player has more units than their opponent, that player scores <strong>1 point per extra unit</strong>.</p>
+          <p>If one player has more units than their opponent, that player scores <strong>2 points per extra unit</strong>.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Calculate Handicap</div>
-          <p>Total each player's points. The player with the higher score <strong>starts the game with a Break Point penalty</strong> worth the difference between the scores multiplied by 2. That player may instead choose to remove units from their force OR reduce the number of teams in their units to reduce or eliminate the penalty (recalculate scores after removal).</p>
+          <p>Total each player's points. The player with the higher total takes the difference as <strong>Penalty Points</strong>. Before play, they must spend each Penalty Point on <strong>1 starting Break Point for themselves</strong> or <strong>1 starting Hero Point for their opponent</strong>. Alternatively, they may remove units, or reduce the teams in a unit, to lower their score and shrink or eliminate the penalty (recalculate after any removals).</p>
         </div>
       </div>`
   },
@@ -9803,19 +9808,19 @@ const RULES_DATA = [
         <p>These keywords appear in unit profiles and modify how those Teams behave.</p>
         <table class="rules-table">
           <tr><th>Rule</th><th>Effect</th></tr>
-          <tr><td><strong>Anti-Air</strong></td><td>Fires 360° (all-round mount). May intercept aircraft, see Air Support in Optional Rules.</td></tr>
+          <tr><td><strong>Anti-Air</strong></td><td>May Fire 360°. See Air Support in Optional Rules.</td></tr>
           <tr><td><strong>Bunker Buster</strong></td><td>When using direct fire, unarmored Teams within 2" of a hit Target Team each receive 1 RFP.</td></tr>
           <tr><td><strong>Fast</strong></td><td>Add +2 inches to movement.</td></tr>
           <tr><td><strong>Flamethrower</strong></td><td>See Flamethrowers in Optional Rules.</td></tr>
           <tr><td><strong>Immobile</strong></td><td>Must be towed in order to Move, but may use a Move order to rotate in place.</td></tr>
-          <tr><td><strong>Light Mortar</strong></td><td>When activated by a Leader, may fire at targets within that Leader's LoS with a +1 modifier to hit.</td></tr>
+          <tr><td><strong>Light Mortar</strong></td><td>When activated by a Leader, may fire at targets within that Leader's LoS with a +1 penalty to hit.</td></tr>
           <tr><td><strong>Limited HE</strong></td><td>This weapon does not ignore the concealment modifier when firing at non-Vehicle Teams.</td></tr>
-          <tr><td><strong>Man-Portable</strong></td><td>These Gun Teams move 2d6", may move through Very Difficult Terrain, and their weapons ride with them in Transports rather than being towed.</td></tr>
+          <tr><td><strong>Man-Portable</strong></td><td>These Gun Teams move 2d6", can cross Very Difficult Terrain, and ride inside Transports instead of being towed.</td></tr>
           <tr><td><strong>Overloaded</strong></td><td>Re-roll successful Terrain Checks.</td></tr>
           <tr><td><strong>Rocket Artillery</strong></td><td>Increase the barrage radius by 2" and the smoke diameter by 1".</td></tr>
           <tr><td><strong>Slow</strong></td><td>Drop the lowest die when making movement rolls.</td></tr>
           <tr><td><strong>Smoke</strong></td><td>See Direct Fire Smoke in Optional Rules.</td></tr>
-          <tr><td><strong>Unreliable</strong></td><td>If any movement die shows a 1, roll 1d6 per Unreliable Team in the Unit; a roll of 1 suppresses that Team.</td></tr>
+          <tr><td><strong>Unreliable</strong></td><td>If any movement die shows a 1, roll 1d6 per Unreliable Team in the Unit. A roll of 1 suppresses that Team.</td></tr>
           <tr><td><strong>Wide Tracks</strong></td><td>Re-roll failed Terrain Checks.</td></tr>
         </table>
       </div>`
@@ -9833,11 +9838,7 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">AA Engagement</div>
-          <p>Each AA Team that <em>did not activate</em> during its previous turn may attempt to intercept. AA Teams roll a number of dice equal to their Rate of Fire while the Active Player rolls 1d6 for the aircraft. Each AA die that rolls <em>higher</em> than the aircraft's 1d6 scores one hit on the aircraft. For each hit, the Air Support player rolls 1d6, attempting to roll <em>higher</em> than the AA gun's AT rating. If the Air Support fails any save roll, the aircraft is driven off and no attack occurs.</p>
-        </div>
-        <div class="rules-subsection">
-          <div class="rules-subsection-title">Multiple AA Guns</div>
-          <p>When multiple AA guns operate together as a unit, the first gun uses its full RoF; each additional gun adds +1 die. All dice use the same AT rating as the first gun.</p>
+          <p>Each AA Team that <em>did not activate</em> during its previous turn may attempt to intercept the aircraft <strong>from anywhere on the table</strong>. AA Teams roll dice equal to their Rate of Fire. Each <strong>4+</strong> scores one hit. For each hit, the Active Player rolls 1d6 against the weapon's AT (cap 4). Any roll equal to or below AT drives off the aircraft.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Aircraft Ground Attacks</div>
@@ -9885,11 +9886,11 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Demolitions</div>
-          <p>An Engineer Team that starts its activation in base contact with a building, bunker, or bridge may spend a full activation attempting to place a demolition charge, requiring a successful <strong>Training Check</strong>. On subsequent activations, if still in base contact, they may detonate it. All Teams inside the targeted structure immediately resolve 3 RFPs as though in Open Ground. A bunker hit by a demolition charge resolves the penetration roll of AT 6 against Armor 2.</p>
+          <p>An Engineer Team that starts its activation in base contact with a building, bunker, or bridge may spend a full activation attempting to place a demolition charge, requiring a successful <strong>Training Check</strong>. On subsequent activations, if still in base contact, they may detonate it. All Teams inside the targeted structure immediately resolve 3 RFPs as though in the open. A bunker hit by a demolition charge resolves the penetration roll of AT 6 against Armor 2.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Assaulting Vehicles</div>
-          <p>All Engineering Teams count as AT 3 when assaulting Vehicle Teams.</p>
+          <p>All Engineer Teams count as AT 3 when assaulting Vehicle Teams.</p>
         </div>
       </div>`
   },
@@ -9920,12 +9921,12 @@ const RULES_DATA = [
     group: 'Optional Rules',
     body: `
       <div class="rules-body-text">
-        <p>Teams with the <strong>Smoke</strong> ability may fire smoke rounds with direct fire, replacing the Team's normal Fire action.</p>
+        <p>Teams with the <strong>Smoke</strong> ability may fire smoke rounds with direct fire. Firing smoke uses the Team's Fire Order.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Procedure</div>
           <ol>
-            <li>Choose an enemy Team within the shooting weapon's range.</li>
-            <li>Roll one Fire Die to successfully fire smoke, applying normal firing modifiers for concealment and long range.</li>
+            <li>Choose an enemy Team within range and LoS.</li>
+            <li>Roll one Fire Die to fire smoke, applying the normal Concealment and Long Range modifiers.</li>
             <li>If the roll fails, no smoke is placed.</li>
             <li>If successful, place a 3" smoke marker on top of the targeted Team.</li>
           </ol>
@@ -9956,7 +9957,7 @@ const RULES_DATA = [
     group: 'Optional Rules',
     body: `
       <div class="rules-body-text">
-        <p>Activated PL Teams may forego moving or using Leader Abilities to give a <strong>Form On Me</strong> order. This may not be given as part of a split order.</p>
+        <p>Activated PL Teams may forgo moving or using Leader Abilities to give a <strong>Form On Me</strong> order. This may not be given as part of a split order.</p>
         <p>This order may activate any Teams in the Unit <strong>in and out of LoS</strong>, requiring them to attempt to Move within LoS of the PL Team. Teams that start their move already within LoS of the PL Team may move in any direction, as long as they end their move in LoS of the PL Team and not within 12" of enemy Teams.</p>
       </div>`
   },
@@ -9968,7 +9969,7 @@ const RULES_DATA = [
       <div class="rules-body-text">
         <div class="rules-subsection">
           <div class="rules-subsection-title">Bunkers</div>
-          <p>Each bunker is its own Unit. Bunkers are always concealed, and an additional <strong>+1</strong> is always applied to the target number needed to hit them. When resolving RFPs, bunkers count <em>Killed</em> results as Suppressed.</p>
+          <p>Each bunker is its own Unit. Bunkers are always concealed, and an additional <strong>+1</strong> is always applied to the target number needed to hit them (potentially resulting in an un-rollable 7+). When resolving RFPs, bunkers count <em>Killed</em> results as Suppressed.</p>
           <p>Enemy Teams that move into contact with the firing points of the bunker may assault it, treating it as any other Team.</p>
           <p>When hit by direct fire from a weapon with the <strong>Bunker Buster</strong> keyword, make a penetration roll vs Armor Rating 2 to destroy the bunker outright.</p>
         </div>
@@ -9997,8 +9998,8 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Wire</div>
-          <p>Infantry and Man-Portable Gun Teams must make a successful <strong>Training Check</strong> to cross wire and complete their movement. A failed check stops the Team in base contact with the wire.</p>
-          <p>Gun Teams and non-Tracked Vehicle Teams may not cross wire. Tracked Vehicles cross wire automatically, removing it in the process.</p>
+          <p>Infantry and Man-Portable Gun Teams must make a successful <strong>Training Check</strong> to cross wire and complete their movement. A failed check stops the Team in base contact with the wire. Another Training Check may be attempted the next time the Team tries to move across the obstacle.</p>
+          <p>Gun Teams and non-Tracked Vehicles cannot cross. Tracked Vehicles cross wire automatically, removing it in the process.</p>
           <p>Teams starting their activation in base contact with wire may attempt to remove it with a successful Clearing Check. Non-Engineer Teams must re-roll their first success.</p>
         </div>
       </div>`
@@ -10009,11 +10010,12 @@ const RULES_DATA = [
     group: 'Optional Rules',
     body: `
       <div class="rules-body-text">
-        <p>Before deployment, starting with the Defender, players each place a Range In marker (1 for each of their Artillery Units available on Turn 1) on any point of the table. Immediately roll for deviation using standard procedure and shift the marker to its final position. These markers <strong>stay on the table for the remainder of the game</strong>.</p>
+        <p>Before deployment, starting with the Defender, players each place a Range-In marker (1 for each of their Artillery Units available on Turn 1, and each costing 1 Fire Mission) on any point of the table. Immediately roll for deviation using standard procedure and shift the marker to its final position. These markers <strong>stay on the table for the remainder of the game</strong>.</p>
         <p>Any Teams deployed or revealed within the marker's barrage radius are immediately assigned RFPs per the artillery weapon. Teams that move into the radius after being revealed are not affected, as the barrage has already passed. Dug-In and Hard Cover Teams resolve these RFPs normally.</p>
+        <p>Players may use this rule for every barrage fired during the game if they agree to. After each Fire for Effect, leave a marker at its final position for the remainder of the game. Any Hidden Team later revealed within its radius receives RFPs as above.</p>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Pre-Registered Target</div>
-          <p>Any friendly Artillery Unit may fire on this marker without a forward observer and without the Range In step, proceeding directly to the deviation roll and FFE on the turn the order is given. Normal artillery procedures otherwise apply.</p>
+          <p>Any friendly Artillery Unit may fire on this marker without a forward observer and without the Range-In step, proceeding directly to the deviation roll and FFE on the turn the order is given. Normal artillery procedures otherwise apply.</p>
         </div>
       </div>`
   },
@@ -10030,11 +10032,11 @@ const RULES_DATA = [
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Resolution</div>
-          <p>When a marked Team activates, it resolves <strong>1 RFP</strong> as though in open ground. If the Target survives, both the target and the closest Team within 4" become suppressed. If the target is destroyed, the two closest Teams within 4" become suppressed. If no Teams are within 4", only the target is affected. Remove the marker after resolution.</p>
+          <p>When a marked Team activates, it resolves <strong>1 RFP</strong> as though in the open. If the target survives, both the target and the closest Team within 4" become suppressed. If the target is destroyed, the two closest Teams within 4" become suppressed. If no Teams are within 4", only the target is affected. Remove the marker after resolution.</p>
         </div>
         <div class="rules-subsection">
-          <div class="rules-subsection-title">Displace</div>
-          <p>Instead of placing a Sniper Fire marker, an activated Sniper may <strong>Displace</strong> by removing itself from the table. Snipers removed this way do not count as destroyed and may be deployed again.</p>
+          <div class="rules-subsection-title">Withdraw</div>
+          <p>Instead of placing a Sniper Fire marker, an activated Sniper may <strong>withdraw</strong> by removing itself from the table. Snipers removed this way do not count as destroyed and may not be deployed again.</p>
         </div>
       </div>`
   },
@@ -10045,7 +10047,7 @@ const RULES_DATA = [
     body: `
       <div class="rules-body-text">
         <p>After an opponent rolls for a vehicle's movement, spend <strong>1 Hero Point</strong> to interrupt. Choose a point along the vehicle's movement path and activate one of your Teams to fire at the vehicle at that position.</p>
-        <p>If the vehicle is not destroyed or assigned RFPs, it completes its remaining movement.</p>
+        <p>If the vehicle is destroyed or receives RFPs, it stops there. Otherwise it completes its move.</p>
       </div>`
   },
   {
@@ -10058,22 +10060,22 @@ const RULES_DATA = [
         <div class="rules-subsection">
           <div class="rules-subsection-title">Great Britain</div>
           <ul>
-            <li><strong>Mike Target</strong>: Any British FO may call fire for any friendly Artillery Unit. When calling for fire, make a Training Check. If passed, place the Range In marker and resolve FFE immediately (deviation still applies).</li>
-            <li><strong>Stubborn Defense</strong>: British Infantry Teams in Hard Cover may re-roll one Suppressed result when resolving RFPs (1-3 = Suppressed, 4+ = Ready). Take the worst result overall.</li>
+            <li><strong>Mike Target</strong>: Any British FO may call fire for any friendly Artillery Unit. When calling for fire, make a Training Check. If passed, place the Range-In marker and resolve FFE immediately (deviation still applies).</li>
+            <li><strong>Stubborn Defense</strong>: British Infantry Teams in Hard Cover may re-roll one Suppressed result when resolving RFPs. The re-rolled die can't Kill (1-3 Suppressed, 4+ Ready).</li>
           </ul>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Germany</div>
           <ul>
             <li><strong>Mission Tactics</strong>: When a German PL is destroyed, immediately make a Training Check. If passed, place a new PL in base contact with any Team in the Unit. If failed, automatically place a new PL the next time any Team in that Unit activates.</li>
-            <li><strong>Tactical Initiative</strong>: German players add +1 to their Order Point total.</li>
+            <li><strong>Tactical Initiative</strong>: German players may re-roll 1 failed Order Die each turn.</li>
           </ul>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Soviet Union</div>
           <ul>
             <li><strong>Artillery Saturation</strong>: The Soviet player may spend 1 Hero Point when a friendly Artillery Unit is about to resolve a barrage, before rolling for deviation, to increase its radius by +2" and inflict +1 RFP to all affected Teams.</li>
-            <li><strong>Massed Assault</strong>: When Soviet Infantry are ordered to move into contact with enemy Teams, 1 Hero Point may be spent to activate any number of Infantry Teams simultaneously, provided all are ordered to Assault the same target Unit.</li>
+            <li><strong>Massed Assault</strong>: When Soviet Infantry are ordered to move into contact with enemy Teams, 1 Hero Point may be spent to activate any number of Infantry Teams simultaneously, provided all have a Team from their Unit with LoS to the Target Unit.</li>
             <li><strong>Follow The Leader</strong>: Soviet Platoon Leaders and Vehicle Unit leaders may not split orders between Teams. All activated Teams in the Unit must receive the same order. <em>(Best suited for pre-1944 forces; players representing the more tactically sophisticated Red Army of 1944–45 may waive this rule.)</em></li>
           </ul>
         </div>
@@ -10130,17 +10132,13 @@ const RULES_DATA = [
     body: `
       <div class="rules-body-text">
         <div class="rules-subsection">
-          <div class="rules-subsection-title">Difficult Terrain</div>
-          <p>Vehicle Teams crossing Difficult Terrain <strong>remove the lowest die</strong> from their movement roll in addition to making the required Terrain Check. A failed Terrain Check stops the vehicle as normal.</p>
-        </div>
-        <div class="rules-subsection">
           <div class="rules-subsection-title">Very Difficult Terrain</div>
           <p>Infantry Units may only enter or cross Very Difficult Terrain if at least one Team in the current activation begins that activation in base contact with the terrain. This represents the need for lead elements to be in contact before the remainder of the unit can follow through.</p>
-          <p>Vehicle Teams crossing Very Difficult Terrain remove the lowest die from their movement roll and must make a Terrain Check. A failed Terrain Check results in the vehicle becoming <strong>Bogged</strong>.</p>
+          <p>Vehicle Teams crossing Very Difficult Terrain remove the highest die from their movement roll and must make a Terrain Check. A failed Terrain Check results in the vehicle becoming <strong>Bogged</strong>.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Bogged</div>
-          <p>A Bogged vehicle may not move from its current position. When activated, its crew must spend the entire activation attempting to free the vehicle by making a <strong>Training Check</strong>. If successful, remove the Bogged status; the vehicle may act normally from its next activation onward. If failed, the vehicle remains Bogged. In either case the vehicle may not move or fire during the freeing activation.</p>
+          <p>A Bogged vehicle may not move. When activated, it spends the whole activation trying to free itself (no Move or Fire): make a <strong>Training Check</strong>, and if passed, remove Bogged. It acts normally from its next activation.</p>
         </div>
         <div class="rules-subsection">
           <div class="rules-subsection-title">Overloaded Vehicles</div>
