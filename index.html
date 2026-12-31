@@ -5277,6 +5277,11 @@
     opacity: 1;
   }
 
+  /* Fire Support rating stepper (playtest rule): sits in the platoon's hint line. */
+  .attach-hint.fs-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; opacity: 1; color: var(--text2); }
+  .fs-rating .qty-btn:disabled { opacity: 0.3; cursor: default; }
+  .fs-rating-value { font-family: var(--mono); font-weight: 600; color: var(--accent); min-width: 20px; text-align: center; }
+
   /* ── DRAG HANDLE ──────────────────────────────────────────────────────────── */
   .platoon-drag-handle {
     background: none;
@@ -7934,6 +7939,28 @@ function togglePlatoonOffTable(platoonId) {
   updateForceUI();
 }
 
+// Fire Support toggle (playtest rule): turning it on joins the force's existing
+// rating, or starts from the national default.
+function togglePlatoonFireSupport(platoonId) {
+  const platoon = platoons.find(p => p.id === platoonId);
+  if (!platoon) return;
+  if (platoon.fireSupport != null) {
+    platoon.fireSupport = null;
+  } else {
+    const other = platoons.find(p => p !== platoon && isFireSupportPlatoon(p));
+    platoon.fireSupport = other ? other.fireSupport : defaultFireSupportRating(platoon);
+  }
+  updateForceUI();
+}
+
+// The rating belongs to the force, so one step moves every fire support FO.
+function stepFireSupportRating(delta) {
+  platoons.filter(p => p.fireSupport != null).forEach(p => {
+    p.fireSupport = Math.max(0, Math.min(FIRE_SUPPORT_COST.length - 1, p.fireSupport + delta));
+  });
+  updateForceUI();
+}
+
 // Single-tap quality control: cycle Elite -> Regular -> Poor (sets an explicit override).
 function cyclePlatoonQuality(platoonId) {
   const platoon = platoons.find(p => p.id === platoonId);
@@ -7977,7 +8004,7 @@ function duplicatePlatoon(id) {
   platoons.splice(
     platoons.findIndex(p => p.id === id) + 1,
     0,
-    { id: newId, name: dupeName, teams: src.teams.map(t => ({ ...t })), quality: src.quality || null, offTable: !!src.offTable }
+    { id: newId, name: dupeName, teams: src.teams.map(t => ({ ...t })), quality: src.quality || null, offTable: !!src.offTable, fireSupport: src.fireSupport ?? null }
   );
   activePlatoonId = newId;
   updateForceUI();
@@ -8297,6 +8324,11 @@ function countCombatSquads(platoon) {
 }
 
 function calcPlatoonScore(platoon, defaultQuality = 'Regular') {
+  // Fire support is a flat table price; quality has no bearing on it.
+  if (isFireSupportPlatoon(platoon)) {
+    const cost = FIRE_SUPPORT_COST[platoon.fireSupport] || FIRE_SUPPORT_COST[0];
+    return (platoon.fsExtra ? cost.extra : cost.first) * FS_DISPLAY_DIV;
+  }
   const teams = platoon.teams || [];
   const squads = countCombatSquads(platoon);
   let score = teams.reduce((sum, t) => {
@@ -8324,6 +8356,7 @@ function calcForcePoints() {
 }
 
 function updateForceUI() {
+  syncFireSupport(platoons);
   const count = platoons.length;
   const breakLimit = calcBreakLimit(platoons);
   // Persist builder state so the FPP can restore it when a share link is opened.
@@ -8439,7 +8472,7 @@ function updateForceUI() {
                   <span class="team-qty team-qty-collapsed">${t.qty}×</span>`
                 : `<span class="team-qty team-qty-fixed">${t.qty}×</span>`}
               <span class="team-name">${teamLabel}</span>
-              ${showScores && !rowLocked ? `<span class="team-pts">${displayPoints(calcTeamScore(unit)) || ''}</span>` : ''}
+              ${showScores && !rowLocked && !isFireSupportPlatoon(platoon) ? `<span class="team-pts">${displayPoints(calcTeamScore(unit)) || ''}</span>` : ''}
               ${fixed
                 ? `<button class="team-lock-btn ${unlocked ? 'unlocked' : ''}" onclick="event.stopPropagation();toggleTeamLock('${platoon.id}','${t.unitId}')" data-tip="${unlocked ? 'Lock' : 'Unlock to edit'}">
                     ${unlocked ? '🔓' : '🔒'}
@@ -8457,6 +8490,9 @@ function updateForceUI() {
     const pqInheritCls = platoon.quality ? '' : ' pq-inherit';
     const isArty   = isArtilleryPlatoon(platoon);
     const offTable = isArty && !!platoon.offTable;
+    const canFS    = isLoneFO(platoon);
+    const fsOn     = isFireSupportPlatoon(platoon);
+    const fsSplit  = platoon.fireSupport != null && !fsOn;
     return `
       <div class="platoon-item ${isActive ? 'active-platoon' : ''} ${isCollapsed ? 'is-collapsed' : ''}" id="platoon-${platoon.id}">
         <div class="platoon-header">
@@ -8470,6 +8506,7 @@ function updateForceUI() {
           ${showScores ? `<span class="platoon-score-badge">${displayPoints(calcPlatoonScore(platoon, forceQuality))} pts</span>` : ''}
           <button class="platoon-quality-cycle ${pqColorCls}${pqInheritCls}" data-tip="Quality: ${effectiveQ}${platoon.quality ? '' : ' (inherited)'} · tap to change" onclick="cyclePlatoonQuality('${platoon.id}')">${effectiveQ.charAt(0)}</button>
           ${isArty ? `<button class="platoon-offtable-btn${offTable ? ' on' : ''}" aria-pressed="${offTable}" data-tip="${offTable ? 'Off-table artillery: not counted toward the Break Limit · tap to put it on the table' : 'On-table artillery · tap to deploy it off-table (it then doesn\'t count toward the Break Limit)'}" onclick="togglePlatoonOffTable('${platoon.id}')">OT</button>` : ''}
+          ${canFS ? `<button class="platoon-offtable-btn${fsOn ? ' on' : ''}" aria-pressed="${fsOn}" data-tip="${fsOn ? 'Requested Fire Support (playtest rule) · tap to turn off' : 'Tap to use Requested Fire Support (playtest rule) instead of an artillery platoon'}" onclick="togglePlatoonFireSupport('${platoon.id}')">FS</button>` : ''}
           <button class="platoon-select-btn" onclick="setActivePlatoon('${platoon.id}')">
             ${isActive ? 'Active' : 'Select'}
           </button>
@@ -8479,6 +8516,14 @@ function updateForceUI() {
         <div class="platoon-teams ${isCollapsed ? 'is-collapsed' : ''}">
           ${platoon.attachable ? `<div class="attach-hint">⇢ Use Attach to distribute teams to other platoons</div>` : ''}
           ${offTable ? `<div class="attach-hint offtable-hint">Off-table: not counted toward the Break Limit</div>` : ''}
+          ${fsOn ? `<div class="attach-hint offtable-hint fs-rating">
+            <span>Fire Support Rating</span>
+            <button class="qty-btn" onclick="stepFireSupportRating(-1)" aria-label="Lower rating" ${platoon.fireSupport <= 0 ? 'disabled' : ''}>−</button>
+            <span class="fs-rating-value">${fmtFireSupport(platoon.fireSupport)}</span>
+            <button class="qty-btn" onclick="stepFireSupportRating(1)" aria-label="Raise rating" ${platoon.fireSupport >= FIRE_SUPPORT_COST.length - 1 ? 'disabled' : ''}>+</button>
+            <span>${displayPoints(calcPlatoonScore(platoon))} pts · rating shared by all FOs · not counted toward the Break Limit</span>
+          </div>` : ''}
+          ${fsSplit ? `<div class="attach-hint offtable-hint">Fire support is off: each Forward Observer needs its own platoon</div>` : ''}
           ${teamRows}
         </div>
       </div>
@@ -8582,6 +8627,7 @@ function getForceData() {
       name: p.name,
       quality: p.quality || null,
       offTable: p.offTable ? true : null,
+      fireSupport: p.fireSupport ?? null,
       teams: p.teams.map(t => ({ unitId: t.unitId, qty: t.qty }))
     })),
     created: Date.now(),
@@ -8603,6 +8649,7 @@ function loadForceData(data) {
     name: p.name,
     quality: p.quality || null,
     offTable: !!p.offTable,
+    fireSupport: p.fireSupport ?? null,
     teams: toArr(p.teams)
   }));
   platoonCounter = platoons.length;
@@ -11143,9 +11190,41 @@ function isArtilleryPlatoon(p) {
 function isOffTablePlatoon(p) {
   return !!(p && p.offTable) && isArtilleryPlatoon(p);
 }
+
+// Requested Fire Support (playtest rule). A platoon holding one Forward Observer
+// and nothing else can carry a Fire Support Rating in place of an artillery
+// platoon. Display points by rating: the force's first FO, then each additional.
+const FIRE_SUPPORT_COST = [
+  { first: 20, extra: 15 },
+  { first: 30, extra: 20 },
+  { first: 40, extra: 25 },
+];
+const FIRE_SUPPORT_DEFAULT = { 'Britain': 1, 'Soviet Union': 1, 'United States': 2 };
+function loneFOUnit(p) {
+  const teams = toArr(p && p.teams);
+  if (teams.length !== 1 || (teams[0].qty || 1) !== 1) return null;
+  const u = allUnits.find(x => x.id === teams[0].unitId);
+  return u && (u.notes || []).includes('Forward Observer') ? u : null;
+}
+function isLoneFO(p) { return !!loneFOUnit(p); }
+function isFireSupportPlatoon(p) { return !!p && p.fireSupport != null && isLoneFO(p); }
+function defaultFireSupportRating(p) { return FIRE_SUPPORT_DEFAULT[loneFOUnit(p)?.nation] || 0; }
+function fmtFireSupport(r) { return r > 0 ? `+${r}` : String(r); }
+// One rating per force, and only the first FO pays full price. Both follow from
+// the platoon list, so re-derive them whenever it changes or is loaded.
+function syncFireSupport(list) {
+  let first = null;
+  toArr(list).forEach(p => {
+    p.fsExtra = false;
+    if (!isFireSupportPlatoon(p)) return;
+    if (!first) { first = p; return; }
+    p.fireSupport = first.fireSupport;
+    p.fsExtra = true;
+  });
+}
 function calcBreakLimit(platoonsOrCount) {
   if (typeof platoonsOrCount === 'number') return 5 + platoonsOrCount * 2;
-  return 5 + toArr(platoonsOrCount).filter(p => !isOffTablePlatoon(p)).length * 2;
+  return 5 + toArr(platoonsOrCount).filter(p => !isOffTablePlatoon(p) && !isFireSupportPlatoon(p)).length * 2;
 }
 
 function nationCardClass(nations) {
@@ -11444,6 +11523,8 @@ function openForceSheet(forceData) {
       ? `<span style="font-family:var(--mono);font-size:13px;letter-spacing:1.5px;color:${qColor};margin-left:14px;border:1px solid ${qColor};padding:2px 8px;opacity:0.95">${qIcon} ${platoonQ.toUpperCase()}</span>`
       : '') + (isOffTablePlatoon(platoon)
       ? `<span style="font-family:var(--mono);font-size:13px;letter-spacing:1.5px;color:var(--text2);margin-left:14px;border:1px dashed var(--text3);padding:2px 8px">OFF-TABLE</span>`
+      : '') + (isFireSupportPlatoon(platoon)
+      ? `<span style="font-family:var(--mono);font-size:13px;letter-spacing:1.5px;color:var(--text2);margin-left:14px;border:1px dashed var(--text3);padding:2px 8px">FIRE SUPPORT ${fmtFireSupport(platoon.fireSupport)}</span>`
       : '');
 
     if (teams.length === 0) {
@@ -15469,8 +15550,10 @@ async function selectOpponentForce(forceId) {
     name: p.name,
     quality: p.quality || null,
     offTable: !!p.offTable,
+    fireSupport: p.fireSupport ?? null,
     teams: toArr(p.teams)
   }));
+  syncFireSupport(fppState.b.platoons);
   fppState.b.forceId    = forceId;
   fppState.b.forceName  = data.name || '';
   // Set the player name to the loaded force's name (overwrites any prior
