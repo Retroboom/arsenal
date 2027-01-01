@@ -7956,7 +7956,7 @@ function togglePlatoonFireSupport(platoonId) {
 // The rating belongs to the force, so one step moves every fire support FO.
 function stepFireSupportRating(delta) {
   platoons.filter(p => p.fireSupport != null).forEach(p => {
-    p.fireSupport = Math.max(0, Math.min(FIRE_SUPPORT_COST.length - 1, p.fireSupport + delta));
+    p.fireSupport = Math.max(FIRE_SUPPORT_MIN, Math.min(FIRE_SUPPORT_MAX, p.fireSupport + delta));
   });
   updateForceUI();
 }
@@ -8518,9 +8518,9 @@ function updateForceUI() {
           ${offTable ? `<div class="attach-hint offtable-hint">Off-table: not counted toward the Break Limit</div>` : ''}
           ${fsOn ? `<div class="attach-hint offtable-hint fs-rating">
             <span>Fire Support Rating</span>
-            <button class="qty-btn" onclick="stepFireSupportRating(-1)" aria-label="Lower rating" ${platoon.fireSupport <= 0 ? 'disabled' : ''}>−</button>
+            <button class="qty-btn" onclick="stepFireSupportRating(-1)" aria-label="Lower rating" ${platoon.fireSupport <= FIRE_SUPPORT_MIN ? 'disabled' : ''}>−</button>
             <span class="fs-rating-value">${fmtFireSupport(platoon.fireSupport)}</span>
-            <button class="qty-btn" onclick="stepFireSupportRating(1)" aria-label="Raise rating" ${platoon.fireSupport >= FIRE_SUPPORT_COST.length - 1 ? 'disabled' : ''}>+</button>
+            <button class="qty-btn" onclick="stepFireSupportRating(1)" aria-label="Raise rating" ${platoon.fireSupport >= FIRE_SUPPORT_MAX ? 'disabled' : ''}>+</button>
             <span>Shared by all FOs · not counted toward the Break Limit</span>
           </div>` : ''}
           ${fsSplit ? `<div class="attach-hint offtable-hint">Fire support is off: each Forward Observer needs its own platoon</div>` : ''}
@@ -11194,11 +11194,14 @@ function isOffTablePlatoon(p) {
 // Requested Fire Support (optional rule). A platoon holding one Forward Observer
 // and nothing else can carry a Fire Support Rating in place of an artillery
 // platoon. Display points by rating: the force's first FO, then each additional.
-const FIRE_SUPPORT_COST = [
-  { first: 20, extra: 15 },
-  { first: 30, extra: 20 },
-  { first: 40, extra: 25 },
-];
+const FIRE_SUPPORT_COST = {
+  '-1': { first: 15, extra: 10 },
+  '0':  { first: 20, extra: 15 },
+  '1':  { first: 30, extra: 20 },
+  '2':  { first: 40, extra: 25 },
+};
+const FIRE_SUPPORT_MIN = -1;
+const FIRE_SUPPORT_MAX = 2;
 function isLoneFO(p) {
   const teams = toArr(p && p.teams);
   if (teams.length !== 1 || (teams[0].qty || 1) !== 1) return false;
