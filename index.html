@@ -8506,7 +8506,7 @@ function updateForceUI() {
           ${showScores ? `<span class="platoon-score-badge">${displayPoints(calcPlatoonScore(platoon, forceQuality))} pts</span>` : ''}
           <button class="platoon-quality-cycle ${pqColorCls}${pqInheritCls}" data-tip="Quality: ${effectiveQ}${platoon.quality ? '' : ' (inherited)'} · tap to change" onclick="cyclePlatoonQuality('${platoon.id}')">${effectiveQ.charAt(0)}</button>
           ${isArty ? `<button class="platoon-offtable-btn${offTable ? ' on' : ''}" aria-pressed="${offTable}" data-tip="${offTable ? 'Off-table artillery: not counted toward the Break Limit · tap to put it on the table' : 'On-table artillery · tap to deploy it off-table (it then doesn\'t count toward the Break Limit)'}" onclick="togglePlatoonOffTable('${platoon.id}')">OT</button>` : ''}
-          ${canFS ? `<button class="platoon-offtable-btn${fsOn ? ' on' : ''}" aria-pressed="${fsOn}" data-tip="${fsOn ? 'Requested Fire Support (optional rule) · tap to turn off' : 'Tap to use Requested Fire Support (optional rule) instead of an artillery platoon'}" onclick="togglePlatoonFireSupport('${platoon.id}')">FS</button>` : ''}
+          ${canFS ? `<button class="platoon-offtable-btn${fsOn ? ' on' : ''}" aria-pressed="${fsOn}" data-tip="${fsOn ? 'Fire Support Rating (optional rule) · tap to turn off' : 'Tap to use a Fire Support Rating (optional rule) instead of an artillery platoon'}" onclick="togglePlatoonFireSupport('${platoon.id}')">FS</button>` : ''}
           <button class="platoon-select-btn" onclick="setActivePlatoon('${platoon.id}')">
             ${isActive ? 'Active' : 'Select'}
           </button>
@@ -11191,7 +11191,7 @@ function isOffTablePlatoon(p) {
   return !!(p && p.offTable) && isArtilleryPlatoon(p);
 }
 
-// Requested Fire Support (optional rule). A platoon holding one Forward Observer
+// Fire Support Rating (optional rule). A platoon holding one Forward Observer
 // and nothing else can carry a Fire Support Rating in place of an artillery
 // platoon. Display points by rating: the force's first FO, then each additional.
 const FIRE_SUPPORT_COST = {
