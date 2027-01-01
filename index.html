@@ -7940,7 +7940,7 @@ function togglePlatoonOffTable(platoonId) {
 }
 
 // Fire Support toggle (optional rule): turning it on joins the force's existing
-// rating, or starts from the national default.
+// rating, or starts at 0.
 function togglePlatoonFireSupport(platoonId) {
   const platoon = platoons.find(p => p.id === platoonId);
   if (!platoon) return;
@@ -7948,7 +7948,7 @@ function togglePlatoonFireSupport(platoonId) {
     platoon.fireSupport = null;
   } else {
     const other = platoons.find(p => p !== platoon && isFireSupportPlatoon(p));
-    platoon.fireSupport = other ? other.fireSupport : defaultFireSupportRating(platoon);
+    platoon.fireSupport = other ? other.fireSupport : 0;
   }
   updateForceUI();
 }
@@ -11199,17 +11199,13 @@ const FIRE_SUPPORT_COST = [
   { first: 30, extra: 20 },
   { first: 40, extra: 25 },
 ];
-// 1944-45 defaults; any nation not listed starts at 0.
-const FIRE_SUPPORT_DEFAULT = { 'Britain': 1, 'United States': 2 };
-function loneFOUnit(p) {
+function isLoneFO(p) {
   const teams = toArr(p && p.teams);
-  if (teams.length !== 1 || (teams[0].qty || 1) !== 1) return null;
+  if (teams.length !== 1 || (teams[0].qty || 1) !== 1) return false;
   const u = allUnits.find(x => x.id === teams[0].unitId);
-  return u && (u.notes || []).includes('Forward Observer') ? u : null;
+  return !!u && (u.notes || []).includes('Forward Observer');
 }
-function isLoneFO(p) { return !!loneFOUnit(p); }
 function isFireSupportPlatoon(p) { return !!p && p.fireSupport != null && isLoneFO(p); }
-function defaultFireSupportRating(p) { return FIRE_SUPPORT_DEFAULT[loneFOUnit(p)?.nation] || 0; }
 function fmtFireSupport(r) { return r > 0 ? `+${r}` : String(r); }
 // One rating per force, and only the first FO pays full price. Both follow from
 // the platoon list, so re-derive them whenever it changes or is loaded.
